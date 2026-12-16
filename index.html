@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DecideUX | Sistema de Apoio à Decisão</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#182230;--muted:#64748b;--line:#e5eaf1;--blue:#3659d9;--teal:#0f9b8e;--red:#d9485f;--amber:#d18a19}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{background:#17253c;color:white;padding:24px max(22px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:18px}
+.brand{font-size:23px;font-weight:800;letter-spacing:-.7px}.brand span{color:#61d7c6}.sub{color:#bdc8d8;font-size:12px}
+main{max-width:1180px;margin:26px auto;padding:0 18px}.intro{display:flex;justify-content:space-between;gap:16px;align-items:end;margin-bottom:20px}.intro h1{font-size:25px;margin:0 0 4px}.intro p{color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--blue);color:white}button.secondary{background:#e9eefc;color:#2846b7}button.dark{background:#23344f}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #1c2b4410}
+.metric-label{color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:800;margin-top:5px}.metric-note{color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.panel h2{font-size:16px;margin:0 0 12px}.panel p.help{color:var(--muted);font-size:12px;margin:-6px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:700;background:#f8faff}tr:last-child td{border-bottom:0}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:11px;font-weight:700}.critical{background:#ffe6e9;color:#b52c42}.high{background:#fff0d7;color:#925b00}.medium{background:#e9efff;color:#3451b6}.low{background:#e2f7f1;color:#087767}
+.barline{margin:11px 0}.barlabel{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}.track{height:9px;border-radius:20px;background:#edf1f7;overflow:hidden}.fill{height:100%;border-radius:20px;background:var(--blue)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{font-size:12px;color:#526176;display:flex;flex-direction:column;gap:4px}input,select{border:1px solid #dbe2ec;border-radius:8px;padding:9px;background:white;color:var(--ink);width:100%}.wide{grid-column:1/-1}
+.recommend{border-left:4px solid var(--teal);background:#effbf8;padding:12px;border-radius:8px;margin-top:10px}.recommend strong{display:block;margin-bottom:4px}.muted{color:var(--muted)}.foot{color:var(--muted);font-size:11px;margin:18px 0 30px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.intro{display:block}.actions{margin-top:12px}}
+@media(max-width:500px){.cards{grid-template-columns:1fr 1fr}form{grid-template-columns:1fr}.wide{grid-column:auto}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div><div class="brand">Decide<span>UX</span></div><div class="sub">DECISION INTELLIGENCE FOR DIGITAL PRODUCTS</div></div><div class="sub">Protótipo acadêmico · dados simulados</div></header>
+<main>
+<div class="intro"><div><h1>Central de priorização de demandas</h1><p>Transforme evidências de UX, negócio e tecnologia em recomendações explicáveis.</p></div><div class="actions"><button class="secondary" onclick="resetData()">Restaurar exemplo</button><button onclick="downloadCSV()">Exportar análise CSV</button></div></div>
+<section class="cards">
+<div class="card"><div class="metric-label">Demandas analisadas</div><div class="metric" id="mTotal">—</div><div class="metric-note">itens no backlog</div></div>
+<div class="card"><div class="metric-label">Prioridade crítica/alta</div><div class="metric" id="mHigh">—</div><div class="metric-note">recomendadas para atenção imediata</div></div>
+<div class="card"><div class="metric-label">Impacto médio no usuário</div><div class="metric" id="mImpact">—</div><div class="metric-note">escala de 1 a 5</div></div>
+<div class="card"><div class="metric-label">Esforço médio</div><div class="metric" id="mEffort">—</div><div class="metric-note">pontos relativos de esforço</div></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>Recomendações de priorização</h2><p class="help">Ordenação calculada pelo modelo multicritério; selecione uma demanda para ver a justificativa.</p>
+<div style="overflow:auto"><table><thead><tr><th>Demanda</th><th>Score</th><th>Classe</th><th>Grupo</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="recommend" id="detail"><strong>Recomendação do sistema</strong>Selecione uma demanda para consultar os fatores que influenciaram a decisão.</div>
+</section>
+<section class="panel"><h2>Distribuição por grupo analítico</h2><p class="help">Agrupamento por impacto no usuário e esforço técnico.</p><div id="groups"></div>
+<h2 style="margin-top:22px">Composição do score</h2><p class="help">Pesos definidos no modelo de decisão.</p>
+<div class="barline"><div class="barlabel"><span>Impacto no usuário</span><b>35%</b></div><div class="track"><div class="fill" style="width:35%"></div></div></div>
+<div class="barline"><div class="barlabel"><span>Valor para o negócio</span><b>25%</b></div><div class="track"><div class="fill" style="width:25%"></div></div></div>
+<div class="barline"><div class="barlabel"><span>Urgência</span><b>20%</b></div><div class="track"><div class="fill" style="width:20%"></div></div></div>
+<div class="barline"><div class="barlabel"><span>Confiança da evidência</span><b>10%</b></div><div class="track"><div class="fill" style="width:10%"></div></div></div>
+<div class="barline"><div class="barlabel"><span>Viabilidade (menor esforço)</span><b>10%</b></div><div class="track"><div class="fill" style="width:10%"></div></div></div>
+</section>
+</div>
+<section class="panel" style="margin-top:14px"><h2>Adicionar demanda para análise</h2><p class="help">Preencha os dados em escala de 1 a 5. Esforço: 1 (baixo) a 5 (alto).</p>
+<form id="addForm">
+<label>Nome da demanda<input id="name" required placeholder="Ex.: Melhorar recuperação de senha"></label>
+<label>Área / funcionalidade<input id="area" required placeholder="Ex.: Acesso"></label>
+<label>Impacto no usuário<select id="impact"><option value="1">1 — Muito baixo</option><option value="2">2 — Baixo</option><option value="3" selected>3 — Médio</option><option value="4">4 — Alto</option><option value="5">5 — Muito alto</option></select></label>
+<label>Valor para o negócio<select id="business"><option value="1">1 — Muito baixo</option><option value="2">2 — Baixo</option><option value="3" selected>3 — Médio</option><option value="4">4 — Alto</option><option value="5">5 — Muito alto</option></select></label>
+<label>Urgência<select id="urgency"><option value="1">1 — Sem urgência</option><option value="2">2 — Baixa</option><option value="3" selected>3 — Média</option><option value="4">4 — Alta</option><option value="5">5 — Imediata</option></select></label>
+<label>Confiança da evidência<select id="confidence"><option value="1">1 — Opinião / hipótese</option><option value="2">2 — Indício fraco</option><option value="3" selected>3 — Evidência parcial</option><option value="4">4 — Pesquisa consistente</option><option value="5">5 — Evidência validada</option></select></label>
+<label>Esforço técnico<select id="effort"><option value="1">1 — Muito baixo</option><option value="2">2 — Baixo</option><option value="3" selected>3 — Médio</option><option value="4">4 — Alto</option><option value="5">5 — Muito alto</option></select></label>
+<label class="wide">Principal evidência / observação<input id="evidence" placeholder="Ex.: 8 de 12 usuários tiveram dificuldade no fluxo"></label>
+<div class="wide"><button type="submit">Adicionar e recalcular recomendação</button></div>
+</form></section>
+<p class="foot">Modelo demonstrativo: os dados são fictícios e os pesos são parâmetros acadêmicos ilustrativos. A recomendação apoia, mas não substitui, a decisão dos responsáveis pelo produto.</p>
+</main>
+<script>
+const seed=[
+{id:1,name:"Simplificar cadastro",area:"Onboarding",impact:5,business:4,urgency:4,confidence:5,effort:2,evidence:"7 de 10 participantes abandonaram o cadastro."},
+{id:2,name:"Revisar mensagens de erro",area:"Usabilidade",impact:4,business:3,urgency:4,confidence:4,effort:1,evidence:"Entrevistas apontaram mensagens pouco claras."},
+{id:3,name:"Novo painel gerencial",area:"Relatórios",impact:3,business:5,urgency:3,confidence:3,effort:5,evidence:"Solicitação recorrente da gestão."},
+{id:4,name:"Ajustar contraste e tipografia",area:"Acessibilidade",impact:5,business:3,urgency:4,confidence:4,effort:2,evidence:"Avaliação heurística identificou baixa legibilidade."},
+{id:5,name:"Integração com sistema externo",area:"Integrações",impact:3,business:5,urgency:2,confidence:4,effort:5,evidence:"Dependência estratégica, escopo ainda em validação."},
+{id:6,name:"Adicionar filtros à busca",area:"Pesquisa",impact:3,business:3,urgency:2,confidence:3,effort:2,evidence:"Solicitação de usuários frequentes."},
+{id:7,name:"Corrigir perda de dados no formulário",area:"Formulários",impact:5,business:5,urgency:5,confidence:5,effort:3,evidence:"Incidentes confirmados em produção."},
+{id:8,name:"Personalizar notificações",area:"Comunicação",impact:2,business:2,urgency:1,confidence:2,effort:3,evidence:"Ideia ainda sem validação com usuários."},
+{id:9,name:"Reorganizar menu principal",area:"Navegação",impact:4,business:3,urgency:3,confidence:4,effort:3,evidence:"Teste moderado apontou dificuldade de localização."}
+];
+let data=JSON.parse(JSON.stringify(seed)), selected=null;
+function analyze(d){
+ const score=(d.impact/5*35)+(d.business/5*25)+(d.urgency/5*20)+(d.confidence/5*10)+((6-d.effort)/5*10);
+ const cls=score>=75?"Crítica":score>=60?"Alta":score>=45?"Média":"Baixa";
+ let group=(d.impact>=4&&d.effort<=3)?"Ganho rápido":(d.impact>=4&&d.effort>=4)?"Estratégica":(d.confidence<=2)?"Investigar":"Evolutiva";
+ return {...d,score:Math.round(score),cls,group};
+}
+function render(){
+ const a=data.map(analyze).sort((x,y)=>y.score-x.score);
+ document.getElementById("mTotal").textContent=a.length;
+ document.getElementById("mHigh").textContent=a.filter(x=>x.score>=60).length;
+ document.getElementById("mImpact").textContent=(a.reduce((s,x)=>s+x.impact,0)/a.length).toFixed(1)+"/5";
+ document.getElementById("mEffort").textContent=(a.reduce((s,x)=>s+x.effort,0)/a.length).toFixed(1)+"/5";
+ document.getElementById("rows").innerHTML=a.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="muted">${esc(x.area)}</span></td><td><b>${x.score}</b></td><td><span class="pill ${x.cls==="Crítica"?"critical":x.cls==="Alta"?"high":x.cls==="Média"?"medium":"low"}">${x.cls}</span></td><td>${x.group}</td><td><button class="secondary" onclick="showDetail(${x.id})">Ver</button></td></tr>`).join("");
+ const counts={};a.forEach(x=>counts[x.group]=(counts[x.group]||0)+1);
+ document.getElementById("groups").innerHTML=Object.entries(counts).map(([k,v])=>`<div class="barline"><div class="barlabel"><span>${k}</span><b>${v}</b></div><div class="track"><div class="fill" style="width:${v/a.length*100}%"></div></div></div>`).join("");
+ if(selected!==null)showDetail(selected);
+}
+function showDetail(id){
+ selected=id;const x=analyze(data.find(d=>d.id===id));if(!x)return;
+ let action=x.score>=75?"Priorizar no próximo ciclo e validar critérios de aceite com PO e desenvolvimento.":x.score>=60?"Planejar para o próximo ciclo, confirmando dependências e escopo.":x.score>=45?"Manter no backlog e revisar após novas evidências ou mudança de contexto.":"Não priorizar agora; realizar discovery adicional antes de comprometer capacidade.";
+ document.getElementById("detail").innerHTML=`<strong>${esc(x.name)} · ${x.score}/100 · ${x.cls}</strong><div>${esc(action)}</div><div class="muted" style="margin-top:6px">Justificativa: impacto ${x.impact}/5; negócio ${x.business}/5; urgência ${x.urgency}/5; confiança ${x.confidence}/5; esforço ${x.effort}/5. Grupo: ${x.group}.</div><div class="muted">Evidência registrada: ${esc(x.evidence||"Não informada")}</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+document.getElementById("addForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=Math.max(0,...data.map(x=>x.id))+1;
+ data.push({id,name:document.getElementById("name").value,area:document.getElementById("area").value,impact:+impact.value,business:+business.value,urgency:+urgency.value,confidence:+confidence.value,effort:+effort.value,evidence:document.getElementById("evidence").value});
+ e.target.reset();render();showDetail(id);
+});
+function resetData(){data=JSON.parse(JSON.stringify(seed));selected=null;render();document.getElementById("detail").innerHTML="<strong>Recomendação do sistema</strong>Selecione uma demanda para consultar os fatores que influenciaram a decisão.";}
+function downloadCSV(){const a=data.map(analyze).sort((x,y)=>y.score-x.score);const head="Demanda,Área,Impacto,Negócio,Urgência,Confiança,Esforço,Score,Classe,Grupo";const lines=a.map(x=>[x.name,x.area,x.impact,x.business,x.urgency,x.confidence,x.effort,x.score,x.cls,x.group].map(v=>'"'+String(v).replaceAll('"','""')+'"').join(","));const blob=new Blob(["\ufeff"+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});const u=URL.createObjectURL(blob),ael=document.createElement("a");ael.href=u;ael.download="decideux_analise.csv";ael.click();URL.revokeObjectURL(u);}
+render();
+</script></body></html>

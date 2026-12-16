@@ -1,0 +1,10 @@
+﻿id,nome,area,impacto_usuario,valor_negocio,urgencia,confianca_evidencia,esforco_tecnico,evidencia
+1,Simplificar cadastro,Onboarding,5,4,4,5,2,7 de 10 participantes abandonaram o cadastro
+2,Revisar mensagens de erro,Usabilidade,4,3,4,4,1,Entrevistas apontaram mensagens pouco claras
+3,Novo painel gerencial,Relatórios,3,5,3,3,5,Solicitação recorrente da gestão
+4,Ajustar contraste e tipografia,Acessibilidade,5,3,4,4,2,Avaliação heurística identificou baixa legibilidade
+5,Integração com sistema externo,Integrações,3,5,2,4,5,Dependência estratégica com escopo em validação
+6,Adicionar filtros à busca,Pesquisa,3,3,2,3,2,Solicitação de usuários frequentes
+7,Corrigir perda de dados no formulário,Formulários,5,5,5,5,3,Incidentes confirmados em produção
+8,Personalizar notificações,Comunicação,2,2,1,2,3,Ideia sem validação com usuários
+9,Reorganizar menu principal,Navegação,4,3,3,4,3,Teste moderado apontou dificuldade de localização
